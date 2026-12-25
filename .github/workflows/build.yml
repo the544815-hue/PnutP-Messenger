@@ -1,5 +1,5 @@
 
-name: PnutMessenger2 Build
+name: PnutMessenger2 IPA Build
 
 on:
   workflow_dispatch:
@@ -9,7 +9,6 @@ on:
 
 jobs:
   build:
-    name: Build iOS App
     runs-on: macos-15
 
     steps:
@@ -22,31 +21,27 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Check generated project
+      - name: Build iPhone App
         run: |
-          ls -la
-          xcodebuild -list -project PnutMessenger2.xcodeproj
-
-      - name: Build iOS Simulator
-        run: |
-          set -o pipefail
           xcodebuild \
             -project PnutMessenger2.xcodeproj \
             -scheme PnutMessenger2 \
-            -sdk iphonesimulator \
-            -configuration Debug \
+            -sdk iphoneos \
+            -configuration Release \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Package app
+      - name: Package IPA
         run: |
-          cd build/Build/Products/Debug-iphonesimulator
-          zip -r PnutMessenger2.zip PnutMessenger2.app
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/PnutMessenger2.app Payload/
+          zip -r PnutMessenger2.ipa Payload
 
-      - name: Upload artifact
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: PnutMessenger2-Build
-          path: build/Build/Products/Debug-iphonesimulator/PnutMessenger2.zip
+          name: PnutMessenger2-IPA
+          path: PnutMessenger2.ipa
           retention-days: 14
+
